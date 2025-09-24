@@ -1,4 +1,5 @@
 import { getBaseUrl } from "@/stores/api_config";
+import { ErrorHandler } from "@/utils/error-handler";
 
 
 class AutocompleteList {
@@ -21,7 +22,7 @@ class AutocompleteList {
 
     async fetchKeyList() {
         if (!this.#_partId) {
-            console.warn("获取自动补全keys失败: partId 未设置");
+            ErrorHandler.handle(new Error("partId 未设置"), "fetchKeyList");
             return;
         }
 
@@ -40,11 +41,11 @@ class AutocompleteList {
             if (data.code === 2000 && Array.isArray(data.value)) {
                 this.autocompleteKeys = data.value;
             } else {
-                console.warn("API返回数据格式异常:", data);
+                ErrorHandler.handle(new Error("API返回数据格式异常"), "fetchKeyList");
                 this.autocompleteKeys = [];
             }
         } catch (error) {
-            console.error("获取自动补全keys失败:", error);
+            ErrorHandler.handle(error, "fetchKeyList");
             this.autocompleteKeys = [];
         } finally {
             this.isLoadingKeys = false;
@@ -53,12 +54,12 @@ class AutocompleteList {
 
     async fetchValue(key: string): Promise<string> {
         if (!this.#_partId) {
-            console.warn('获取key值失败: partId 未设置');
+            ErrorHandler.handle(new Error("partId 未设置"), "fetchValue");
             return key;
         }
 
         if (!key || key.trim() === '') {
-            console.warn('获取key值失败: key 为空');
+            ErrorHandler.handle(new Error("key 为空"), "fetchValue");
             return key;
         }
 
@@ -76,7 +77,7 @@ class AutocompleteList {
                 return `{${key}}`;
             }
         } catch (error) {
-            console.error(`获取key值失败 (${key}):`, error);
+            ErrorHandler.handle(error, `fetchValue-${key}`);
             return `{${key}}`;
         }
     }

@@ -4,6 +4,7 @@ import { Command } from "@tauri-apps/plugin-shell";
 import { Store } from "@tauri-apps/plugin-store";
 import { getCatiaConfig, type Catia_config } from "@/stores/catia_config";
 import { resourceDir } from "@tauri-apps/api/path";
+import { ErrorHandler } from "@/utils/error-handler";
 import {
     readTextFile,
     writeTextFile,
@@ -62,7 +63,7 @@ async function updateExportTreeDataConfig(
         });
         console.log("ExportTreeData.txt 配置已更新");
     } catch (error) {
-        console.error("更新ExportTreeData.txt配置失败:", error);
+        ErrorHandler.handle(error, "updateExportTreeDataConfig");
     }
 }
 
@@ -74,8 +75,9 @@ export async function getCatiaTree(part_path: string) {
     });
 
     if (!check) {
-        console.error("文件路径不存在:", part_path);
-        return {};
+        const error = new Error(`文件路径不存在: ${part_path}`);
+        ErrorHandler.handle(error, "getCatiaTree");
+        throw error;
     }
     const currentPlatform = platform();
 
@@ -86,15 +88,18 @@ export async function getCatiaTree(part_path: string) {
 
         // 检查路径是否存在驱动器字母，如果没有则可能是相对路径
         if (!/^[A-Za-z]:/.test(part_path)) {
-            console.warn(
-                "警告: part_path 可能不是有效的Windows绝对路径:",
-                part_path,
+            ErrorHandler.handle(
+                new Error(`part_path 可能不是有效的Windows绝对路径: ${part_path}`),
+                "getCatiaTree",
             );
         }
 
         // 检查是否是CATPart文件
         if (!part_path.toLowerCase().endsWith(".catpart")) {
-            console.warn("警告: 文件可能不是CATPart文件:", part_path);
+            ErrorHandler.handle(
+                new Error(`文件可能不是CATPart文件: ${part_path}`),
+                "getCatiaTree",
+            );
         }
     }
 
@@ -132,19 +137,17 @@ export async function getCatiaTree(part_path: string) {
         // 假设 result.stdout 是标准输出内容，且为JSON字符串
         try {
             output = JSON.parse(result.stdout);
-            // console.log("CATIA 执行结果:", output);
             return output;
         } catch (e) {
-            console.error("解析CATIA输出JSON失败:", e, result.stdout);
-            throw new Error(
-                `CATIA输出解析失败: ${e instanceof Error ? e.message : "未知错误"}`,
-            );
+            const error = new Error(`CATIA输出解析失败: ${e instanceof Error ? e.message : "未知错误"}`);
+            ErrorHandler.handle(error, "getCatiaTree");
+            throw error;
         }
     } else {
-        console.log(currentPlatform);
         // 模拟延时，用于测试加载状态
         await new Promise((resolve) => setTimeout(resolve, 2000));
         // 非Windows平台返回空的结构树数据
+        ErrorHandler.info(`当前平台 ${currentPlatform} 不支持CATIA操作`);
         return {
             name: "未支持的平台",
             type: "platform_not_supported",

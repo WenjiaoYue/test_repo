@@ -1,5 +1,6 @@
 import { getBaseUrl } from "@/stores/api_config";
 import { fetch } from '@tauri-apps/plugin-http';
+import { ErrorHandler } from "@/utils/error-handler";
 
 export interface InfoBlock {
     id: number;
@@ -100,7 +101,7 @@ class InstructionJson {
                 });
             });
         } catch (error) {
-            console.error('解析JSON时出错:', error);
+            ErrorHandler.handle(error, "extractPlaceholders");
         }
 
         return [...new Set(placeholders)]; // 去重
@@ -120,7 +121,6 @@ class InstructionJson {
             // 过滤掉空key
             if (key && key.length > 0) {
                 placeholders.push(key);
-            } else {
             }
         }
 
@@ -142,7 +142,7 @@ class InstructionJson {
             const data = await response.json();
             return data.value || key; // 如果没有返回值，保持原key
         } catch (error) {
-            console.error(`获取占位符 "${ key }" 的值时出错:`, error);
+            ErrorHandler.handle(error, `fetchReplacementValue-${key}`);
             return null; // 出错时返回null，表示不进行替换
         }
     }
@@ -166,9 +166,6 @@ class InstructionJson {
             if (value !== null) {
                 const regex = new RegExp(`\\{${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\}`, 'g');
                 result = result.replace(regex, value);
-                console.log(`✓ 占位符 "${ key }" 已替换为: "${ value }"`);
-            } else {
-                console.warn(`✗ 占位符 "${ key }" 因请求失败而跳过替换`);
             }
         }
 
@@ -183,7 +180,7 @@ class InstructionJson {
 
             const placeholders = this.#extractPlaceholders();
             if (placeholders.length === 0) {
-                console.log('未找到需要替换的占位符');
+                ErrorHandler.info('未找到需要替换的占位符');
                 return;
             }
 
@@ -195,11 +192,11 @@ class InstructionJson {
             this.infos = replacedData.infos ?? this.infos;
             this.instructions = replacedData.instructions ?? this.instructions;
 
-            console.log('占位符替换完成，最终结果:', replacedData);
+            ErrorHandler.success('指令生成完成');
             return replacedData;
         } catch (error) {
-            console.error('生成过程中出错:', error);
-            console.error('错误堆栈:', (error as Error).stack);
+            ErrorHandler.handle(error, "generateInstruction");
+            throw error;
         }
     }
 
@@ -259,8 +256,9 @@ class InstructionJson {
             const validation = this.#validateJsonData(jsonData);
             if (!validation.isValid) {
                 const errorMessage = `JSON数据格式不正确：\n${ validation.errors.join('\n') }`;
-                console.error(errorMessage);
-                throw new Error(errorMessage);
+                const error = new Error(errorMessage);
+                ErrorHandler.handle(error, "loadFromJson");
+                throw error;
             }
 
             // 加载信息块
@@ -290,9 +288,9 @@ class InstructionJson {
                 }));
             }
 
-            console.log("JSON数据加载成功", jsonData);
+            ErrorHandler.success("JSON数据加载成功");
         } catch (error) {
-            console.error("JSON数据加载失败:", error);
+            ErrorHandler.handle(error, "loadFromJson");
             throw error;
         }
     }

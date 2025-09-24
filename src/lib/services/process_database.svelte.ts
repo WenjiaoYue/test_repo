@@ -1,6 +1,7 @@
 import { API_CONFIG } from "$lib/config/api";
 import { getBaseUrl } from "@/stores/api_config";
 import { fetch } from '@tauri-apps/plugin-http';
+import { ErrorHandler } from "@/utils/error-handler";
 
 // API 响应数据类型
 export type ApiResponse = {
@@ -87,28 +88,18 @@ export class ProcessDatabaseService {
                 
                 this.instructionTemplates = keyValuePairs;
                 this.lastFetchedPartId = partId;
-                console.log(`成功获取零件 ${partId} 的指令模板，共 ${keyValuePairs.length} 项`);
+                ErrorHandler.success(`成功获取零件 ${partId} 的指令模板`, `共 ${keyValuePairs.length} 项`);
             } else {
                 throw new Error(`API返回错误代码: ${data.code}`);
             }
             
         } catch (err) {
-            console.error('获取指令模板失败:', err);
-            
-            if (err instanceof Error) {
-                if (err.name === 'AbortError') {
-                    this.error = '请求超时，请检查网络连接';
-                } else {
-                    this.error = `请求失败: ${err.message}`;
-                }
-            } else {
-                this.error = '未知错误';
-            }
+            ErrorHandler.handle(err, "fetchProcessPreData");
+            this.error = err instanceof Error ? err.message : '未知错误';
             
             // 使用示例数据作为后备
             this.instructionTemplates = [];
             this.lastFetchedPartId = partId;
-            // console.log('使用示例数据作为后备');
         } finally {
             this.isLoading = false;
         }
