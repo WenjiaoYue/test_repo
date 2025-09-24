@@ -8,7 +8,6 @@
     import { Input } from "$lib/components/ui/input/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
     import { cn } from "@/utils/utils";
-    import { message } from "@tauri-apps/plugin-dialog";
     import { ErrorHandler } from "@/utils/error-handler";
     import { getCatiaTree } from "@/services/catia";
     import { LoaderCircle } from "@lucide/svelte";
@@ -38,6 +37,7 @@
     let partFilePath: string | undefined = $state();
     let isDialogOpen = $state(false);
     let loadingParts = $state(new Set<string>());
+    let isProcessing = $state(false);
 
     $effect(() => {
         goto(baseUrl + selectedId, { invalidateAll: false });
@@ -47,6 +47,9 @@
     $inspect(baseUrl);
 
     async function handleDialogSubmit() {
+        if (isProcessing) return;
+        isProcessing = true;
+        
         // 关闭对话框但保持变量用于后续处理
         isDialogOpen = false;
 
@@ -74,14 +77,6 @@
                     const json = await getCatiaTree(currentPartFilePath);
                     await saveJsonFile(json, currentPartId);
                 } catch (error) {
-                     await message(
-                        `结构树解析失败: ${ error instanceof Error ? error.message : "未知错误" }`,
-                        {
-                            title: "错误",
-                            kind: "error",
-                        },
-                    );
-
                     ErrorHandler.handle(error, "handleDialogSubmit");
                     // 解析失败时从列表中移除这个零件
                     partList.removePart(currentPartId);
@@ -91,11 +86,17 @@
                 }
             }
         }
+        
+        isProcessing = false;
     }
 
     async function onReparsePartStructure(partId: string) {
+        if (isProcessing) return;
+        isProcessing = true;
+        
         const part = partList.parts.find((p) => p.id === partId);
         if (!part || !part.localPath) {
+            isProcessing = false;
             return;
         }
 
@@ -105,22 +106,14 @@
 
             const json = await getCatiaTree(part.localPath);
             await saveJsonFile(json, partId);
-            console.log(`重新解析完成: ${ partId }`);
 
             ErrorHandler.success(`重新解析完成`, partId);
         } catch (error) {
-            console.error("重新解析失败:", error);
-            await message(
-                `重新解析失败: ${ error instanceof Error ? error.message : "未知错误" }`,
-                {
-                    title: "错误",
-                    kind: "error",
-                },
-            );
             ErrorHandler.handle(error, "onReparsePartStructure");
         } finally {
             loadingParts.delete(partId);
             loadingParts = new Set(loadingParts);
+            isProcessing = false;
         }
     }
 

@@ -1,140 +1,122 @@
 import { toast } from 'svelte-sonner';
 
-export interface AppError {
-    code: string;
-    message: string;
-    details?: any;
-    severity: 'low' | 'medium' | 'high';
-}
+export type ErrorSeverity = 'high' | 'medium' | 'low';
 
 export class ErrorHandler {
-    static handle(error: unknown, context?: string): void {
-        const appError = this.parseError(error, context);
+    private static recentMessages = new Map<string, number>();
+    private static readonly DEBOUNCE_TIME = 3000; // 3秒内相同消息不重复显示
+    
+    // 检查是否应该显示消息（防抖）
+    private static shouldShowMessage(message: string): boolean {
+        const now = Date.now();
+        const lastShown = this.recentMessages.get(message);
         
-        switch (appError.severity) {
-            case 'high':
-                toast.error(appError.message, {
-                    description: appError.details ? String(appError.details) : undefined,
-                    duration: 8000,
-                });
-                console.error(`[${appError.code}] ${appError.message}`, appError.details);
-                break;
-            case 'medium':
-                toast.warning(appError.message, {
-                    duration: 5000,
-                });
-                console.warn(`[${appError.code}] ${appError.message}`, appError.details);
-                break;
-            case 'low':
-                console.log(`[${appError.code}] ${appError.message}`, appError.details);
-                break;
-        }
-    }
-
-    static handleAsync<T>(
-        promise: Promise<T>,
-        context?: string,
-        fallbackValue?: T
-    ): Promise<T | undefined> {
-        return promise.catch((error) => {
-            this.handle(error, context);
-            return fallbackValue;
-        });
-    }
-
-    static parseError(error: unknown, context?: string): AppError {
-        if (error instanceof Error) {
-            // API错误
-            if (error.message.includes('API请求失败')) {
-                return {
-                    code: 'API_ERROR',
-                    message: '网络请求失败，请检查网络连接',
-                    details: error.message,
-                    severity: 'high'
-                };
-            }
-            
-            // 文件操作错误
-            if (error.message.includes('文件') || error.message.includes('File')) {
-                return {
-                    code: 'FILE_ERROR',
-                    message: '文件操作失败',
-                    details: error.message,
-                    severity: 'medium'
-                };
-            }
-            
-            // CATIA相关错误
-            if (error.message.includes('CATIA') || context?.includes('catia')) {
-                return {
-                    code: 'CATIA_ERROR',
-                    message: 'CATIA操作失败，请检查CATIA配置',
-                    details: error.message,
-                    severity: 'high'
-                };
-            }
-            
-            // 解析错误
-            if (error instanceof SyntaxError) {
-                return {
-                    code: 'PARSE_ERROR',
-                    message: '数据解析失败',
-                    details: error.message,
-                    severity: 'medium'
-                };
-            }
-            
-            // 通用错误
-            return {
-                code: 'GENERIC_ERROR',
-                message: error.message || '操作失败',
-                details: error.stack,
-                severity: 'medium'
-            };
+        if (lastShown && (now - lastShown) < this.DEBOUNCE_TIME) {
+            return false;
         }
         
-        // 非Error对象
-        return {
-            code: 'UNKNOWN_ERROR',
-            message: '发生未知错误',
-            details: String(error),
-            severity: 'medium'
-        };
+        this.recentMessages.set(message, now);
+        
+        // 清理过期的消息记录
+        for (const [msg, time] of this.recentMessages.entries()) {
+            if (now - time > this.DEBOUNCE_TIME) {
+                this.recentMessages.delete(msg);
+            }
+        }
+        
+        return true;
     }
-
+    
+    // 根据错误严重程度处理错误
+    static handle(error: unknown, context?: string, severity: ErrorSeverity = 'medium'): void {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        const fullMessage = context ? `${context}: ${errorMessage}` : errorMessage;
+        const userMessage = this.getUserFriendlyMessage(errorMessage);
+        
+        // 控制台日志（开发时有用）
+        if (severity === 'high') {
+            console.error(fullMessage, error);
+        } else if (severity === 'medium') {
+            console.warn(fullMessage, error);
+        } else {
+            console.log(fullMessage, error);
+        }
+        
+        // 只有高级和中级错误才显示toast，并且防止重复显示
+        if (severity === 'high' && this.shouldShowMessage(userMessage)) {
+            toast.error(userMessage);
+        } else if (severity === 'medium' && this.shouldShowMessage(userMessage)) {
+            toast.warning(userMessage);
+        }
+        // low级别错误不显示toast，静默处理
+    }
+    
+    // 将技术错误转换为用户友好的消息
+    private static getUserFriendlyMessage(error: string): string {
+        if (error.includes('fetch')) return '网络请求失败，请检查网络连接';
+        if (error.includes('JSON')) return '数据格式错误';
+        if (error.includes('file') || error.includes('File')) return '文件操作失败';
+        if (error.includes('permission') || error.includes('Permission')) return '权限不足';
+        if (error.includes('timeout') || error.includes('Timeout')) return '操作超时，请重试';
+        return error.length > 50 ? '操作失败，请重试' : error;
+    }
+    
+    // 成功提示
     static success(message: string, description?: string): void {
-        toast.success(message, {
-            description,
-            duration: 3000,
-        });
+        if (!this.shouldShowMessage(message)) return;
+        
+        if (description) {
+            toast.success(message, { description });
+        } else {
+            toast.success(message);
+        }
     }
-
+    
+    // 信息提示
     static info(message: string, description?: string): void {
-        toast.info(message, {
-            description,
-            duration: 4000,
-        });
+        if (!this.shouldShowMessage(message)) return;
+        
+        if (description) {
+            toast.info(message, { description });
+        } else {
+            toast.info(message);
+        }
+    }
+    
+    // 警告提示
+    static warning(message: string, description?: string): void {
+        if (!this.shouldShowMessage(message)) return;
+        
+        if (description) {
+            toast.warning(message, { description });
+        } else {
+            toast.warning(message);
+        }
     }
 }
 
-// 全局错误处理函数
+// 错误处理装饰器 - 用于包装可能出错的函数
 export function withErrorHandling<T extends (...args: any[]) => any>(
     fn: T,
-    context?: string
+    context?: string,
+    severity: ErrorSeverity = 'medium'
 ): T {
-    return ((...args: Parameters<T>) => {
+    return ((...args: any[]) => {
         try {
             const result = fn(...args);
+            
+            // 如果是Promise，处理异步错误
             if (result instanceof Promise) {
                 return result.catch((error) => {
-                    ErrorHandler.handle(error, context);
-                    throw error;
+                    ErrorHandler.handle(error, context, severity);
+                    throw error; // 重新抛出，让调用者决定如何处理
                 });
             }
+            
             return result;
         } catch (error) {
-            ErrorHandler.handle(error, context);
-            throw error;
+            ErrorHandler.handle(error, context, severity);
+            throw error; // 重新抛出，让调用者决定如何处理
         }
     }) as T;
 }
