@@ -1,0 +1,58 @@
+{
+  "part_id": "example_part_001",
+  "info": [
+    {
+      "id": "info_0",
+      "title": "加工要求",
+      "content": "本零件需要按照图纸要求进行精密加工，确保尺寸精度和表面质量。"
+    },
+    {
+      "id": "info_1", 
+      "title": "材料信息",
+      "content": "材料：铝合金6061-T6，硬度HB90-95"
+    },
+    {
+      "id": "info_2",
+      "title": "注意事项", 
+      "content": "加工过程中注意冷却液的使用，避免工件变形。"
+    }
+  ],
+  "work_contents": [
+    {
+      "id": 1,
+      "unite": "台",
+      "kind": "粗加工",
+      "op_no": "010",
+      "work_description": "工件装夹，基准面粗铣",
+      "tools": "面铣刀φ50",
+      "work": "铣削基准面，保证平面度0.02mm"
+    },
+    {
+      "id": 2,
+      "unite": "台", 
+      "kind": "半精加工",
+      "op_no": "020",
+      "work_description": "侧面半精加工",
+      "tools": "立铣刀φ20",
+      "work": "半精铣侧面，留余量0.2mm"
+    },
+    {
+      "id": 3,
+      "unite": "台",
+      "kind": "精加工", 
+      "op_no": "030",
+      "work_description": "精加工各表面",
+      "tools": "立铣刀φ10",
+      "work": "精铣各表面至图纸要求尺寸，表面粗糙度Ra1.6"
+    },
+    {
+      "id": 4,
+      "unite": "台",
+      "kind": "钻孔",
+      "op_no": "040", 
+      "work_description": "钻孔攻丝",
+      "tools": "钻头φ8.5，丝锥M10×1.5",
+      "work": "钻孔φ8.5，攻丝M10×1.5，孔深15mm"
+    }
+  ]
+}

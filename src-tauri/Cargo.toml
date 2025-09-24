@@ -1,0 +1,54 @@
+[package]
+name = "xf-client"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "xf_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-notification = { version="2.2.1", features = ["windows7-compat"] }
+tauri-plugin-opener = "2.5.0"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1.0.98"
+tracing = "0.1.41"
+tracing-subscriber = "0.3.19"
+idna_adapter = "=1.0.0"
+cargo-platform = "=0.1.8"
+cargo_metadata = "=0.19.0"
+tauri-plugin-prevent-default = "2.1.1"
+pest_derive="=2.8.0"
+pest="=2.8.0"
+pest_generator="=2.8.0"
+plist="=1.7.4"
+time-core="=0.1.4"
+tauri-plugin-shell = "2"
+tauri-plugin-store = "2"
+tauri-plugin-os = "2"
+tauri-plugin-http = "2"
+
+[profile.dev]
+incremental = true # Compile your binary in smaller steps.
+
+[profile.release]
+codegen-units = 1 # Allows LLVM to perform better optimization.
+lto = true # Enables link-time-optimizations.
+opt-level = "s" # Prioritizes small binary size. Use `3` if you prefer speed.
+panic = "abort" # Higher performance by disabling panic handlers.
+strip = true # Ensures debug symbols are removed.
+

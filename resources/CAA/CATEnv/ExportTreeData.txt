@@ -1,0 +1,43 @@
+!----------------------------------------------------------
+!   DASSAULT SYSTEMES  -  V5 ENVIRONMENT FILE
+!----------------------------------------------------------
+! MODE : Global
+! TYPE : CATIA
+! TMSTMP : 1682250736
+! ARGS : -cs CATIA -a global -icon yes -menu yes -tools
+!----------------------------------------------------------
+CATIA_DIR=C:\Program Files\Dassault Systemes\B20
+CAA_DIR=C:\Users\passion\Desktop\CAAExportTreeDataR20
+
+CATInstallPath=%CAA_DIR%\win_b64\;%CATIA_DIR%\win_b64
+CATDLLPath=%CAA_DIR%\win_b64\code\bin;%CATIA_DIR%\win_b64\code\bin
+CATICPath=%CAA_DIR%\win_b64\code\productIC;%CATIA_DIR%\win_b64\code\productIC
+CATCommandPath=%CAA_DIR%\win_b64\win_b64\code\command;%CATIA_DIR%\win_b64\code\command
+CATDictionaryPath=%CAA_DIR%\win_b64\win_b64\code\dictionary;%CATIA_DIR%\win_b64\code\dictionary
+CATDocView=%CAA_DIR%\win_b64\doc;%CATIA_DIR%\win_b64\doc
+CATReffilesPath=%CAA_DIR%\win_b64\reffiles;%CATIA_DIR%\win_b64\reffiles
+CATFontPath=%CAA_DIR%\win_b64\resources\fonts;%CATIA_DIR%\win_b64\resources\fonts
+CATGalaxyPath=%CAA_DIR%\win_b64\resources\galaxy;%CATIA_DIR%\win_b64\resources\galaxy
+CATGraphicPath=%CAA_DIR%\win_b64\resources\graphic;%CAA_DIR%\win_b64\resources\graphic\icons;%CAA_DIR%\win_b64\resources\graphic\figures;%CAA_DIR%\win_b64\resources\graphic\splashscreens;%CAA_DIR%\win_b64\resources\graphic\symbols;%CAA_DIR%\win_b64\resources\graphic\textures;%CATIA_DIR%\win_b64\resources\graphic;%CATIA_DIR%\win_b64\resources\graphic\icons;%CATIA_DIR%\win_b64\resources\graphic\figures;%CATIA_DIR%\win_b64\resources\graphic\splashscreens;%CATIA_DIR%\win_b64\resources\graphic\symbols;%CATIA_DIR%\win_b64\resources\graphic\textures
+CATMsgCatalogPath=%CAA_DIR%\win_b64\resources\msgcatalog;%CATIA_DIR%\win_b64\resources\msgcatalog
+CATFeatureCatalogPath=%CAA_DIR%\win_b64\resources\featurecatalog;%CATIA_DIR%\win_b64\resources\featurecatalog
+CATDefaultCollectionStandard=%CAA_DIR%\win_b64\resources\standard;%CATIA_DIR%\win_b64\resources\standard
+CATKnowledgePath=%CAA_DIR%\win_b64\resources\knowledge;%CATIA_DIR%\win_b64\resources\knowledge
+CATStartupPath=%CAA_DIR%\win_b64\startup;%CATIA_DIR%\win_b64\startup
+CATW3ResourcesPath=%CAA_DIR%\win_b64\docs;%CATIA_DIR%\win_b64\docs
+CATReconcilePath=
+CATReferenceSettingPath=
+CATUserSettingPath=CSIDL_APPDATA\DassaultSystemes\CATSettings
+CATCollectionStandard=
+CATTemp=CSIDL_LOCAL_APPDATA\DassaultSystemes\CATTemp
+CATMetasearchPath=DSKEY_TMPDIR
+CATW3PublishPath=DSKEY_TMPDIR
+CATSharedWorkbookPath=DSKEY_TMPDIR
+CATErrorLog=CSIDL_LOCAL_APPDATA\DassaultSystemes\CATTemp\error.log
+CATReport=CSIDL_LOCAL_APPDATA\DassaultSystemes\CATReport
+CATDisciplinePath=
+USER_HOME=CSIDL_PERSONAL
+JAVA_HOME=%JAVA_HOME%
+CLASSPATH_JDBC=
+CLASSPATH=%CLASSPATH_JDBC%;%CLASSPATH%
+PATH=%CAA_DIR%\win_b64\code\bin;%CAA_DIR%\win_b64\code\command;%CATIA_DIR%\win_b64\code\bin;%CATIA_DIR%\win_b64\code\command;%JAVA_HOME%\bin;%PATH%
